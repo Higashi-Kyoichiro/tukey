@@ -42,7 +42,9 @@ def tukey_hsd(args, ddof = 1):
     ddof = ddof
     data = args
     alldata = args.unstack().values
-    groups = len(args.columns)		# number of groups
+    cols = arg.columns
+    groups = len(cols)		# number of groups
+    args.columns = range(groups)
     n_wig = args.notna().sum(0)      # cases within groups
     phi_e = (n_wig - ddof).sum()                    # sum of degrees of freedom
     mean_wig = data.mean()       # means of each groups
@@ -52,11 +54,14 @@ def tukey_hsd(args, ddof = 1):
     index=idx_group)           # statics of each groups
 
     var_e = sum((n_wig - ddof) * var_wig) / phi_e                # Error variance (Variance within group)
-    t = np.array( [np.array( [ abs(mean_wig[i] - mean_wig[j]) / np.sqrt(var_e * (1. / n_wig[i] + 1. / n_wig[j])) for i in range(groups)] ) for j in range(groups)] )  # t statistics of paired comparison         
+    t = np.array( 
+        [np.array( [ abs(mean_wig[i] - mean_wig[j]) / np.sqrt(var_e * (1. / n_wig[i] + 1. / n_wig[j])) for i in range(groups)]
+                 ) 
+         for j in range(groups)] )  # t statistics of paired comparison         
     prob = psturng(t*np.sqrt(2.0), groups, phi_e)
 
-    t = pd.DataFrame(data = t,index = idx_group, columns = idx_group)
-    prob = pd.DataFrame(data = prob,index = idx_group, columns = idx_group)
+    t = pd.DataFrame(data = t,index = idx_group, columns = cols)
+    prob = pd.DataFrame(data = prob,index = idx_group, columns = cols)
     variance = pd.DataFrame(data = [phi_e, var_e], index = ['df','var'], columns = ['error'])
 
     return {'summary':summary, 't':t, 'p':prob, 'var_e':variance}
