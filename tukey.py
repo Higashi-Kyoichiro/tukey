@@ -2,9 +2,6 @@
 import numpy as np
 import pandas as pd
 from statsmodels.stats.libqsturng import psturng, qsturng
-#import scipy.stats
-#import math
-#import scipy.optimize
 
 
 def tukey_hsd(args, ddof = 1):
